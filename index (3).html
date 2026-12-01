@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit Study Helper</title>
+<meta name="description" content="Search your teacher’s unit notes and study with flashcards and quizzes.">
+<style>
+:root{--bg:#EEF1F5;--panel:#FFFFFF;--ink:#1B2A41;--muted:#52606F;--line:#C9D2DD;--blue:#26466D;--on-blue:#FFFFFF;--red:#A23B2A;--ok:#17703F;--ok-bg:#E3F4EA;--bad:#B3261E;--bad-bg:#FBE7E5;--warn-bg:#FFF0D6;--warn:#8A5200;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1620;--panel:#18222F;--ink:#E8EEF5;--muted:#A4B1BF;--line:#33424F;--blue:#8DB4EA;--on-blue:#0F1620;--red:#F29B8B;--ok:#6FD39A;--ok-bg:#143324;--bad:#FF9A92;--bad-bg:#3A1A18;--warn-bg:#3A2A10;--warn:#F2B65A}}
+:root[data-theme="dark"]{--bg:#0F1620;--panel:#18222F;--ink:#E8EEF5;--muted:#A4B1BF;--line:#33424F;--blue:#8DB4EA;--on-blue:#0F1620;--red:#F29B8B;--ok:#6FD39A;--ok-bg:#143324;--bad:#FF9A92;--bad-bg:#3A1A18;--warn-bg:#3A2A10;--warn:#F2B65A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:32px 18px 64px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2.2rem;line-height:1.1;margin:0 0 6px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:1.4rem;margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.tab{font:inherit;font-weight:600;padding:9px 16px;border:1px solid var(--line);border-bottom:3px solid transparent;border-radius:8px;background:var(--panel);color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--red)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+select,input[type=text],textarea{width:100%;font:inherit;padding:10px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.btn{font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:8px;background:var(--blue);color:var(--on-blue);cursor:pointer;margin:12px 10px 0 0}
+button.alt{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;margin:12px 10px 0 0}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hint{color:var(--muted);font-size:.92rem}
+.msg{padding:14px;border-radius:8px;background:var(--warn-bg);color:var(--warn);margin-top:14px}
+.answer{margin-top:16px;padding:16px;border-left:5px solid var(--blue);background:var(--bg);border-radius:6px;white-space:pre-wrap}
+.answer.contact{border-left-color:var(--warn);background:var(--warn-bg);font-weight:600}
+.unit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.unit span{overflow-wrap:anywhere}
+.card{display:block;width:100%;min-height:200px;margin-top:14px;padding:28px;font:inherit;font-size:1.3rem;text-align:center;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.card.back{border-color:var(--blue);background:var(--panel)}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:12px 14px;margin-top:10px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.why{margin-top:12px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Unit Study Helper</h1>
+<p class="lead">Ask questions and study with notes your teacher uploaded for each unit.</p>
+
+<div id="status" class="msg" hidden></div>
+
+<label for="unit">Choose a unit</label>
+<select id="unit"><option value="">Loading units…</option></select>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<section class="panel" id="ask" hidden>
+  <h2>Ask a question</h2>
+  <p class="hint">This tool searches your teacher’s notes and shows the closest matches. It does not use AI, so read the notes it finds.</p>
+  <label for="q">Your question</label>
+  <textarea id="q" maxlength="500" placeholder="Example: Did Washington or Hamilton live in Virginia?"></textarea>
+  <button class="btn" id="askBtn" type="button">Ask</button>
+  <div id="ans" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="quiz" hidden>
+  <h2>Quiz yourself</h2>
+  <div class="row">
+    <button class="btn" id="mkCards" type="button">Make flashcards</button>
+    <button class="btn" id="mkMc" type="button">Make multiple choice</button>
+  </div>
+  <div id="qout" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="teacher" hidden>
+  <h2>Teacher: add a unit</h2>
+  <p class="hint">Write each fact on its own line as <strong>Term: definition</strong>, for example “Boston Tea Party: 1773 protest where colonists dumped British tea into Boston Harbor.” Flashcards and quizzes are built from these lines. Other notes still work for searching.</p>
+  <p class="hint">Units you save stay in this browser. To share them, press Download units.json and upload that file to your GitHub repository next to index.html.</p>
+  <label for="t-title">Unit name</label>
+  <input type="text" id="t-title" maxlength="80" placeholder="Example: American Revolution study guide">
+  <label for="t-file">Upload a study guide (.txt, .md or .docx)</label>
+  <input type="file" id="t-file" accept=".txt,.md,.docx">
+  <label for="t-text">Notes students can use</label>
+  <textarea id="t-text" placeholder="Upload a file or paste your notes here. For a PDF, copy the text and paste it here."></textarea>
+  <p class="hint" id="t-count">0 characters</p>
+  <p class="hint" id="t-found"></p>
+  <button class="btn" id="t-save" type="button">Save unit</button>
+  <button class="alt" id="t-clear" type="button">Clear form</button>
+  <button class="alt" id="t-dl" type="button">Download units.json</button>
+  <div id="t-msg" class="hint" aria-live="polite"></div>
+  <h2 style="margin-top:24px">Your units</h2>
+  <div id="t-list"></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const PHRASE = "Please contact teacher for more information";
+const MAX = 60000;
+let published = [], local = [], units = [], view = "ask";
+
+/* ---------- storage ---------- */
+const loadLocal = () => { try { return JSON.parse(localStorage.getItem("usx_units") || "[]"); } catch { return []; } };
+const saveLocal = () => { try { localStorage.setItem("usx_units", JSON.stringify(local)); } catch { $("#t-msg").textContent = "Could not save in this browser."; } };
+function merge(){
+  const m = new Map();
+  published.forEach(u => m.set(u.id, { ...u, src: "published" }));
+  local.forEach(u => m.set(u.id, { ...u, src: "local" }));
+  units = [...m.values()].sort((a, b) => String(a.title).localeCompare(String(b.title)));
+  drawUnits();
+}
+const cur = () => units.find(u => u.id === $("#unit").value);
+function note(msg){ const s = $("#status"); s.textContent = msg; s.hidden = !msg; }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- reading the notes ---------- */
+function pairs(text){
+  const seen = new Set(), out = [];
+  String(text).split(/\r?\n/).forEach(line => {
+    const t = line.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s*/, "").trim();
+    const m = t.match(/^(.{2,60}?)\s*(?::|\u2013|\u2014|\s-\s)\s+(.{6,})$/);
+    if (m && !seen.has(m[1].toLowerCase())){ seen.add(m[1].toLowerCase()); out.push({ term: m[1].trim(), def: m[2].trim() }); }
+  });
+  return out;
+}
+const STOP = new Set("a an and are as at be but by did do does for from had has have how i in is it its of on or that the their them then there these they this to was were what when where which who whom why will with would you your me my we our about after before can could if into than so not no yes live lived living tell".split(" "));
+const stem = w => w.replace(/['\u2019]s$/, "").replace(/(ing|ed|es|s)$/, m => (w.length - m.length >= 4 ? "" : m));
+const words = s => (String(s).toLowerCase().match(/[a-z0-9]+(?:['\u2019][a-z]+)?/g) || []).filter(w => !STOP.has(w)).map(stem);
+function chunks(text){
+  const out = [];
+  String(text).split(/\r?\n/).forEach(line => {
+    const t = line.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s*/, "").trim();
+    if (!t) return;
+    if (t.length < 260) out.push(t); else t.split(/(?<=[.!?])\s+/).forEach(x => x.trim() && out.push(x.trim()));
+  });
+  return out;
+}
+
+/* ---------- tabs and units ---------- */
+function drawTabs(){
+  const t = $("#tabs"); t.replaceChildren();
+  [["ask","Ask a question"],["quiz","Quiz yourself"],["teacher","Teacher tools"]].forEach(([id, name]) => {
+    const b = el("button", "tab", name); b.type = "button"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", String(view === id));
+    b.onclick = () => { view = id; drawTabs(); show(); };
+    t.append(b);
+  });
+}
+function show(){
+  ["ask","quiz","teacher"].forEach(id => $("#" + id).hidden = view !== id);
+  if (view !== "teacher" && !cur()) note(units.length ? "Choose a unit to begin." : "No units yet. Ask your teacher to add one.");
+  else note("");
+}
+function drawUnits(){
+  const s = $("#unit"), keep = s.value;
+  s.replaceChildren(new Option(units.length ? "Select a unit" : "No units yet", ""));
+  units.forEach(u => s.append(new Option(u.title + (u.src === "local" ? " (saved on this device)" : ""), u.id)));
+  if (units.some(u => u.id === keep)) s.value = keep;
+  show(); drawTeacherList();
+}
+$("#unit").onchange = () => { $("#ans").replaceChildren(); $("#qout").replaceChildren(); show(); };
+
+/* ---------- ask: search the notes ---------- */
+function ask(){
+  const u = cur(), q = $("#q").value.trim(), out = $("#ans");
+  if (!u) return note("Choose a unit first.");
+  if (q.length < 3) return note("Type your question first.");
+  note(""); out.replaceChildren();
+  const qw = [...new Set(words(q))];
+  const list = chunks(u.text).map(c => ({ c, w: new Set(words(c)) }));
+  const df = {}; qw.forEach(w => df[w] = list.filter(x => x.w.has(w)).length);
+  const scored = list.map(x => {
+    const hit = qw.filter(w => x.w.has(w));
+    return { c: x.c, hits: hit.length, score: hit.reduce((a, w) => a + 1 + Math.log((list.length + 1) / (df[w] + 1)), 0) };
+  }).filter(x => x.hits > 0).sort((a, b) => b.score - a.score);
+  const need = Math.max(1, Math.ceil(qw.length / 2));
+  if (!qw.length || !scored.length || scored[0].hits < need){
+    out.append(el("div", "answer contact", PHRASE + "."));
+    return;
+  }
+  out.append(el("p", "hint", "Here is what your teacher’s notes say:"));
+  scored.filter(x => x.score >= scored[0].score * 0.6).slice(0, 3).forEach(x => out.append(el("div", "answer", x.c)));
+  out.append(el("p", "hint", "This tool finds matching notes. It does not check whether your question is right, so read carefully. If these notes do not answer it, contact your teacher."));
+}
+$("#askBtn").onclick = ask;
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(); });
+
+/* ---------- quiz ---------- */
+function needPairs(){
+  const u = cur(); if (!u){ note("Choose a unit first."); return null; }
+  const p = pairs(u.text);
+  if (p.length < 4){
+    $("#qout").replaceChildren(el("p", "msg", "This unit has too few lines written as “Term: definition” to make a quiz. Ask your teacher to add at least 4."));
+    return null;
+  }
+  note(""); return p;
+}
+$("#mkCards").onclick = () => { const p = needPairs(); if (p) cards(shuffle(p.slice())); };
+$("#mkMc").onclick = () => { const p = needPairs(); if (p) mc(p); };
+
+function cards(list){
+  const out = $("#qout"); out.replaceChildren();
+  let i = 0, back = false, flip = false;
+  const count = el("p", "hint"), card = el("button", "card"), nav = el("div", "row");
+  card.type = "button";
+  const draw = () => {
+    const a = flip ? list[i].def : list[i].term, b = flip ? list[i].term : list[i].def;
+    count.textContent = `Card ${i + 1} of ${list.length}. ${back ? "Answer" : "Tap the card to see the answer"}`;
+    card.textContent = back ? b : a; card.className = "card" + (back ? " back" : "");
+  };
+  card.onclick = () => { back = !back; draw(); };
+  const mk = (t, f) => { const b = el("button", "alt", t); b.type = "button"; b.onclick = f; return b; };
+  nav.append(mk("Previous", () => { i = (i - 1 + list.length) % list.length; back = false; draw(); }),
+             mk("Next", () => { i = (i + 1) % list.length; back = false; draw(); }),
+             mk("Shuffle", () => { shuffle(list); i = 0; back = false; draw(); }),
+             mk("Flip term and definition", () => { flip = !flip; back = false; draw(); }));
+  out.append(count, card, nav); draw();
+}
+
+function mc(all){
+  const out = $("#qout"); out.replaceChildren();
+  const qs = shuffle(all.slice()).slice(0, 10);
+  let i = 0, score = 0;
+  const step = () => {
+    out.replaceChildren();
+    if (i >= qs.length){
+      out.append(el("h2", null, `You got ${score} of ${qs.length}.`));
+      const b = el("button", "btn", "Make a new quiz"); b.type = "button"; b.onclick = () => mc(all); out.append(b);
+      return;
+    }
+    const x = qs[i];
+    const opts = shuffle([x.term, ...shuffle(all.filter(y => y.term !== x.term)).slice(0, 3).map(y => y.term)]);
+    out.append(el("p", "hint", `Question ${i + 1} of ${qs.length}`), el("p", null, `Which term matches this description? ${x.def}`));
+    const why = el("p", "why"), btns = [];
+    opts.forEach(o => {
+      const b = el("button", "opt", o); b.type = "button"; btns.push(b);
+      b.onclick = () => {
+        btns.forEach(k => { k.disabled = true; if (k.textContent === x.term) k.classList.add("ok"); });
+        if (o === x.term) score++; else b.classList.add("bad");
+        why.textContent = (o === x.term ? "Correct. " : "Not quite. ") + `${x.term}: ${x.def}`;
+        const n = el("button", "btn", i + 1 < qs.length ? "Next question" : "See score"); n.type = "button";
+        n.onclick = () => { i++; step(); }; out.append(n);
+      };
+      out.append(b);
+    });
+    out.append(why);
+  };
+  step();
+}
+
+/* ---------- teacher tools ---------- */
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "unit";
+const tText = $("#t-text");
+const count = () => {
+  $("#t-count").textContent = `${tText.value.length.toLocaleString()} of ${MAX.toLocaleString()} characters`;
+  const n = pairs(tText.value).length;
+  $("#t-found").textContent = n ? `${n} “Term: definition” lines found. ${n < 4 ? "Add at least 4 to make quizzes." : "Quizzes will work."}` : "No “Term: definition” lines found yet.";
+};
+tText.oninput = count;
+$("#t-file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    let t;
+    if (/\.docx$/i.test(f.name)){
+      if (!window.mammoth) throw new Error("docx");
+      t = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
+    } else t = await f.text();
+    tText.value = t.trim(); count();
+    if (!$("#t-title").value) $("#t-title").value = f.name.replace(/\.[^.]+$/, "");
+    $("#t-msg").textContent = "File loaded. Review the notes, then save the unit.";
+  } catch { $("#t-msg").textContent = "Could not read that file. Paste the text instead."; }
+};
+$("#t-clear").onclick = () => { $("#t-title").value = ""; tText.value = ""; $("#t-file").value = ""; $("#t-msg").textContent = ""; count(); };
+$("#t-save").onclick = () => {
+  const title = $("#t-title").value.trim(), text = tText.value.trim().slice(0, MAX);
+  if (!title || text.length < 20) return ($("#t-msg").textContent = "Add a unit name and some notes first.");
+  const id = slug(title);
+  local = local.filter(u => u.id !== id).concat({ id, title, text, updated: Date.now() });
+  saveLocal(); merge();
+  $("#t-msg").textContent = "Saved on this device. Press Download units.json to share it with students.";
+};
+$("#t-dl").onclick = () => {
+  if (!units.length) return ($("#t-msg").textContent = "Save a unit first.");
+  const data = units.map(({ id, title, text, updated }) => ({ id, title, text, updated }));
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "units.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("#t-msg").textContent = "Upload units.json to your GitHub repository, next to index.html, replacing the old file.";
+};
+function drawTeacherList(){
+  const l = $("#t-list"); l.replaceChildren();
+  if (!units.length) return l.append(el("p", "hint", "No units yet."));
+  units.forEach(u => {
+    const r = el("div", "unit");
+    r.append(el("span", null, `${u.title} (${pairs(u.text).length} terms, ${u.src === "local" ? "saved on this device" : "from units.json"})`));
+    const g = el("div", "row");
+    const ed = el("button", "alt", "Edit"); ed.type = "button"; ed.style.margin = "0";
+    ed.onclick = () => { $("#t-title").value = u.title; tText.value = u.text; count(); $("#t-title").scrollIntoView({ block: "center" }); };
+    g.append(ed);
+    if (u.src === "local"){
+      const del = el("button", "alt", "Delete"); del.type = "button"; del.style.margin = "0";
+      del.onclick = () => { if (confirm(`Delete “${u.title}” from this device?`)) { local = local.filter(x => x.id !== u.id); saveLocal(); merge(); } };
+      g.append(del);
+    }
+    r.append(g); l.append(r);
+  });
+}
+
+/* ---------- start ---------- */
+(async function(){
+  drawTabs(); local = loadLocal(); count(); merge();
+  try {
+    const r = await fetch("units.json", { cache: "no-store" });
+    if (r.ok){ const d = await r.json(); published = Array.isArray(d) ? d.filter(u => u && u.id && u.title && u.text) : []; }
+  } catch {}
+  merge();
+})();
+</script>
+</body>
+</html>
